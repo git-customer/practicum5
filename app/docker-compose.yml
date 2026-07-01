@@ -1,0 +1,27 @@
+services:
+  producer:
+    build: .
+    command: python Producer.py
+    networks:
+      - kafka_shared_network
+    volumes:
+      - ../creds:/app/certs
+
+  consumer:
+    build: .
+    command: python Consumer.py
+    networks:
+      - kafka_shared_network
+    volumes:
+      - consumer_logs:/app/logs
+      - ../creds:/app/certs
+    deploy:
+      replicas: 1
+
+networks:
+  kafka_shared_network:
+    external: true
+    name: docker_kafka_shared_net
+
+volumes:
+  consumer_logs:

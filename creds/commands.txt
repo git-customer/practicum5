@@ -1,0 +1,20 @@
+openssl req -new -nodes -x509 -days 365 -newkey rsa:2048 -keyout ca.key -out ca.crt -config ca.cnf
+cat ca.crt ca.key > ca.pem
+
+#==========================
+openssl req -new -newkey rsa:2048 -keyout kafka-cluster.key -out kafka-cluster.csr -config kafka-cluster.cnf -nodes
+openssl x509 -req -days 365 -in kafka-cluster.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out kafka-cluster.crt -extfile kafka-cluster.cnf -extensions v3_req
+openssl pkcs12 -export -in kafka-cluster.crt -inkey kafka-cluster.key -chain -CAfile ca.pem -name kafka-cluster -out kafka-cluster.p12 -password pass:12345678 
+keytool -importkeystore -srckeystore kafka-cluster.p12 -srcstoretype PKCS12 -destkeystore kafka-cluster.keystore.jks -deststoretype JKS -deststorepass 12345678 -srcstorepass 12345678 -noprompt
+keytool -import -file ca.crt -alias ca -keystore kafka-cluster.truststore.jks -storepass 12345678 -noprompt
+
+echo "12345678" > kafka-cluster_sslkey_creds
+echo "12345678" > kafka-cluster_keystore_creds
+echo "12345678" > kafka-cluster_truststore_creds
+
+#===========================
+openssl req -new -newkey rsa:2048 -keyout kafka-producer.key -out kafka-producer.csr -config kafka-producer.cnf -nodes
+openssl x509 -req -days 365 -in kafka-producer.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out kafka-producer.crt -extfile kafka-producer.cnf -extensions v3_req
+
+openssl req -new -newkey rsa:2048 -keyout kafka-consumer.key -out kafka-consumer.csr -config kafka-consumer.cnf -nodes
+openssl x509 -req -days 365 -in kafka-consumer.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out kafka-consumer.crt -extfile kafka-consumer.cnf -extensions v3_req

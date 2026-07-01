@@ -1,0 +1,186 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.14
+    restart: always
+    container_name: zookeeper
+    hostname: zookeeper
+    environment:
+      ZOOKEEPER_SERVER_ID: 1
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_INIT_LIMIT: 5
+      ZOOKEEPER_SYNC_LIMIT: 2
+      ZOOKEEPER_SECURE_CLIENT_PORT: 2281
+      ZOOKEEPER_SERVER_CNXN_FACTORY: org.apache.zookeeper.server.NettyServerCnxnFactory
+      ZOOKEEPER_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.keystore.jks
+      ZOOKEEPER_SSL_KEYSTORE_PASSWORD: 12345678
+      ZOOKEEPER_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.truststore.jks
+      ZOOKEEPER_SSL_TRUSTSTORE_PASSWORD: 12345678
+      ZOOKEEPER_SSL_CLIENT_AUTH: "need"
+    ports:
+      - "2181:2181"
+      - "2281:2281"
+    networks:
+      - kafka_shared_network
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_log:/var/lib/zookeeper/log
+      - ../creds:/etc/kafka/secrets
+
+  kafka1:
+    image: confluentinc/cp-kafka:7.5.14
+    restart: always
+    container_name: kafka1
+    hostname: kafka1
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2281
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_DELETE_TOPIC_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,SSL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka1:9092,SSL://kafka1:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,SSL:SSL
+      KAFKA_LISTENER_SECURITY_PROTOCOL: SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_FILENAME: kafka-cluster.keystore.jks
+      KAFKA_SSL_KEYSTORE_CREDENTIALS: kafka-cluster_keystore_creds
+      KAFKA_SSL_KEY_CREDENTIALS: kafka-cluster_sslkey_creds
+      KAFKA_SSL_TRUSTSTORE_FILENAME: kafka-cluster.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_CREDENTIALS: kafka-cluster_truststore_creds
+      KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM: https
+      KAFKA_SSL_CLIENT_AUTH: required
+      KAFKA_AUTHORIZER_CLASS_NAME: kafka.security.authorizer.AclAuthorizer
+      KAFKA_SUPER_USERS: "User:CN=kafka-cluster,L=Moscow,OU=Practice,O=Yandex,C=RU"
+      KAFKA_ZOOKEEPER_SET_ACL: "true"
+      KAFKA_ZOOKEEPER_CLIENT_CNXN_SOCKET: org.apache.zookeeper.ClientCnxnSocketNetty
+      KAFKA_ZOOKEEPER_SSL_CLIENT_ENABLE: "true"
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.keystore.jks
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_PASSWORD: 12345678
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.truststore.jks
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_PASSWORD: 12345678
+    ports:
+      - "9012:9092"
+      - "9013:9093"
+    networks:
+      - kafka_shared_network
+    volumes:
+      - kafka1_data:/var/lib/kafka/data
+      - ../creds:/etc/kafka/secrets
+
+  kafka2:
+    image: confluentinc/cp-kafka:7.5.14
+    restart: always
+    container_name: kafka2
+    hostname: kafka2
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2281
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_DELETE_TOPIC_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,SSL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka2:9092,SSL://kafka2:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,SSL:SSL
+      KAFKA_LISTENER_SECURITY_PROTOCOL: SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_FILENAME: kafka-cluster.keystore.jks
+      KAFKA_SSL_KEYSTORE_CREDENTIALS: kafka-cluster_keystore_creds
+      KAFKA_SSL_KEY_CREDENTIALS: kafka-cluster_sslkey_creds
+      KAFKA_SSL_TRUSTSTORE_FILENAME: kafka-cluster.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_CREDENTIALS: kafka-cluster_truststore_creds
+      KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM: https
+      KAFKA_SSL_CLIENT_AUTH: required
+      KAFKA_AUTHORIZER_CLASS_NAME: kafka.security.authorizer.AclAuthorizer
+      KAFKA_SUPER_USERS: "User:CN=kafka-cluster,L=Moscow,OU=Practice,O=Yandex,C=RU"
+      KAFKA_ZOOKEEPER_SET_ACL: "true"
+      KAFKA_ZOOKEEPER_CLIENT_CNXN_SOCKET: org.apache.zookeeper.ClientCnxnSocketNetty
+      KAFKA_ZOOKEEPER_SSL_CLIENT_ENABLE: "true"
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.keystore.jks
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_PASSWORD: 12345678
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.truststore.jks
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_PASSWORD: 12345678
+    ports:
+      - "9022:9092"
+      - "9023:9093"
+    networks:
+      - kafka_shared_network
+    volumes:
+      - kafka2_data:/var/lib/kafka/data
+      - ../creds:/etc/kafka/secrets
+
+  kafka3:
+    image: confluentinc/cp-kafka:7.5.14
+    restart: always
+    container_name: kafka3
+    hostname: kafka3
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2281
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_DELETE_TOPIC_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,SSL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka3:9092,SSL://kafka3:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,SSL:SSL
+      KAFKA_LISTENER_SECURITY_PROTOCOL: SSL
+      KAFKA_INTER_BROKER_LISTENER_NAME: SSL
+      KAFKA_SSL_KEYSTORE_FILENAME: kafka-cluster.keystore.jks
+      KAFKA_SSL_KEYSTORE_CREDENTIALS: kafka-cluster_keystore_creds
+      KAFKA_SSL_KEY_CREDENTIALS: kafka-cluster_sslkey_creds
+      KAFKA_SSL_TRUSTSTORE_FILENAME: kafka-cluster.truststore.jks
+      KAFKA_SSL_TRUSTSTORE_CREDENTIALS: kafka-cluster_truststore_creds
+      KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM: https
+      KAFKA_SSL_CLIENT_AUTH: required
+      KAFKA_AUTHORIZER_CLASS_NAME: kafka.security.authorizer.AclAuthorizer
+      KAFKA_SUPER_USERS: "User:CN=kafka-cluster,L=Moscow,OU=Practice,O=Yandex,C=RU"
+      KAFKA_ZOOKEEPER_SET_ACL: "true"
+      KAFKA_ZOOKEEPER_CLIENT_CNXN_SOCKET: org.apache.zookeeper.ClientCnxnSocketNetty
+      KAFKA_ZOOKEEPER_SSL_CLIENT_ENABLE: "true"
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.keystore.jks
+      KAFKA_ZOOKEEPER_SSL_KEYSTORE_PASSWORD: 12345678
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka-cluster.truststore.jks
+      KAFKA_ZOOKEEPER_SSL_TRUSTSTORE_PASSWORD: 12345678
+    ports:
+      - "9032:9092"
+      - "9033:9093"
+    networks:
+      - kafka_shared_network
+    volumes:
+      - kafka3_data:/var/lib/kafka/data
+      - ../creds:/etc/kafka/secrets
+
+  ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: ui
+    hostname: ui
+    depends_on:
+      - zookeeper
+      - kafka1
+      - kafka2
+      - kafka3
+    ports:
+      - "8080:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS=kafka1:9092,kafka2:9092,kafka3:9092
+      - KAFKA_CLUSTERS_0_NAME=cluster_with_zookeeper
+    networks:
+      - kafka_shared_network
+
+networks:
+  kafka_shared_network:
+    driver: bridge
+    name: docker_kafka_shared_net
+
+volumes:
+  zookeeper_data:
+  zookeeper_log:
+  kafka1_data:
+  kafka2_data:
+  kafka3_data:
