@@ -23,9 +23,11 @@
 
 1. Вывести список запущенных контейнеров.  
 `sudo docker ps`  
-2. Проверить список топиков. Команда должна вернуть пустой список, так как топики ещё не созданы.  
+2. Проверить доступность брокеров по SSL.  
+`openssl s_client -connect localhost:9013 -tls1_3 -showcerts`  
+3. Проверить список топиков. Команда должна вернуть пустой список, так как топики ещё не созданы.  
 `sudo docker exec -it kafka1 kafka-topics --list --bootstrap-server localhost:9093 --command-config /etc/kafka/secrets/client-ssl.properties`  
-3. Проверить логи конкретного контейнера и найти там значения, связанные с ssl.  
+4. Проверить логи конкретного контейнера и найти там значения, связанные с ssl.  
 `sudo docker logs kafka1 | grep -i 'ssl'`
 
 
